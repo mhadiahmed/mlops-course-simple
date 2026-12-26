@@ -1,7 +1,4 @@
-# Churn Prediction Platform — by مهدي
-
-**مهدي (Mahdi Ahmed Abdallah)** — senior software / DevOps engineer moving
-into MLOps and ML platform engineering.
+# Churn Prediction Platform
 
 A customer churn prediction project built with a platform-engineering
 mindset: the model is only one part. Around it sit a data contract,
