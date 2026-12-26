@@ -193,8 +193,9 @@ Now the same measurement against Docker.
 Start Colima small, run the container with its memory limit:
 
 ```bash
-colima start --cpu 2 --memory 3
-docker run --rm -d -p 8000:8000 --memory=1g --name churn-api churn-api:0.1
+colima start --cpu 2 --memory 3 --disk 20
+docker build -t churn-api:current .
+docker run --rm -d -p 8000:8000 --memory=1g --name churn-api churn-api:current
 ```
 
 Wait a few seconds. Confirm health:
@@ -246,7 +247,7 @@ Create `notes/week3-measurements.md`:
 | Local API (uvicorn) |  |  |  | n/a | 50 requests, 5 warm-up |
 | Docker container (1g limit) |  |  |  |  | Colima 2 CPU / 3GB |
 
-Image size: churn-api:0.1 = ___ MB
+Image size: churn-api:current = ___ MB
 
 Conclusions:
 - 

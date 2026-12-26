@@ -166,7 +166,7 @@ def main() -> None:
     df = pd.read_csv(args.input)
     scores = score_frame(model, df)
 
-    os.makedirs(os.path.dirname(args.output), exist_ok=True)
+    os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
     scores.to_csv(args.output, index=False)
     print(f"Scored {len(scores)} rows -> {args.output}")
 

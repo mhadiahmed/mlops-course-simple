@@ -88,7 +88,7 @@ Each lesson uses only ideas from earlier lessons.
   MLflow UI **or** Docker **or** Kubernetes. Not all three.
 - Close browser tabs during Docker builds.
 - Docker: Colima is lighter than Docker Desktop on Apple Silicon.
-  Day 16 explains it. `colima start --cpu 2 --memory 3`
+  Day 16 explains it. `colima start --cpu 2 --memory 3 --disk 20`
 - Kubernetes on Day 22 is optional and temporary.
   Use 1 replica. Delete the cluster after practice.
 - No LLM fine-tuning. No Ray. No local Airflow or Kubeflow.

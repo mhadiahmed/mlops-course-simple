@@ -56,9 +56,16 @@ Line by line:
 - `COPY hello.py .` — copy `hello.py` from your Mac into `/app`.
 - `CMD ["python", "hello.py"]` — the command that runs when the container starts.
 
-Build and run:
+First create the two files, then build and run:
 
 ```bash
+echo 'print("hello")' > hello.py
+cat > Dockerfile.hello <<'EOF'
+FROM python:3.12-slim
+WORKDIR /app
+COPY hello.py .
+CMD ["python", "hello.py"]
+EOF
 docker build -f Dockerfile.hello -t hello:0.1 .
 docker run --rm hello:0.1
 ```
@@ -91,7 +98,9 @@ Otherwise install Colima and the Docker command-line tool with Homebrew.
 Homebrew is the package manager for Mac. You used it in Week 1.
 
 ```bash
-brew install colima docker
+brew install colima docker docker-buildx
+mkdir -p ~/.docker/cli-plugins
+ln -sfn $(brew --prefix)/opt/docker-buildx/bin/docker-buildx ~/.docker/cli-plugins/docker-buildx
 ```
 
 Run after this step:
@@ -106,7 +115,7 @@ Expected output shape: a version number from each command.
 ### Step 2 — Start Colima with small limits (~15 minutes)
 
 ```bash
-colima start --cpu 2 --memory 3
+colima start --cpu 2 --memory 3 --disk 20
 ```
 
 - `--cpu 2` gives the Linux system 2 CPUs.
@@ -284,7 +293,7 @@ The Day 15 and Day 16 checks should pass. Later-day checks may still fail. That 
 <details>
 <summary>Click to open the hint</summary>
 
-If `docker` commands say "Cannot connect to the Docker daemon", Colima is not running. Run `colima start --cpu 2 --memory 3` again.
+If `docker` commands say "Cannot connect to the Docker daemon", Colima is not running. Run `colima start --cpu 2 --memory 3 --disk 20` again.
 
 If the build fails at `COPY models ./models`, the `models` folder or the model file is missing, or `.dockerignore` excludes it. Check with `ls models/` and read your `.dockerignore`.
 

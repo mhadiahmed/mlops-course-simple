@@ -75,7 +75,7 @@ Indentation is structure in YAML. Wrong spaces, broken workflow.
 One more idea: **actions**.
 An action is a ready-made step written by someone else.
 You use it with `uses:` instead of `run:`.
-Example: `uses: actions/checkout@v4` downloads your code onto the runner.
+Example: `uses: actions/checkout@v7` downloads your code onto the runner.
 Without checkout, the runner has an empty computer. Your code is not there.
 `@v4` is the version of the action. Always write a version. Never use a floating "latest".
 
@@ -143,10 +143,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -175,8 +175,8 @@ Now read every line. This is the core of today.
 - `test:` — the job name.
 - `runs-on: ubuntu-latest` — Ubuntu runner. Note: this runner is amd64, not arm64. The image built here is an amd64 image. That is fine. CI only checks that the build works. It does not run your Mac image.
 - `steps:` — six steps, in order. If one step fails, later steps do not run, and the job is marked failed.
-- `uses: actions/checkout@v4` — download your repository code onto the runner.
-- `uses: actions/setup-python@v5` with `with: python-version: "3.12"` — install Python 3.12. `with:` gives settings to the action. The quotes keep `3.12` as text, not a number. Without quotes, YAML can read `3.10` as `3.1`. Quotes prevent that bug.
+- `uses: actions/checkout@v7` — download your repository code onto the runner.
+- `uses: actions/setup-python@v7` with `with: python-version: "3.12"` — install Python 3.12. `with:` gives settings to the action. The quotes keep `3.12` as text, not a number. Without quotes, YAML can read `3.10` as `3.1`. Quotes prevent that bug.
 - `run: |` — the `|` means: the next indented lines are one multi-line command block.
 - `pip install -r requirements-serving.txt` — install the same libraries as Day 15.
 - `pip install pytest ruff` — install the test and lint tools. They are not in `requirements-serving.txt`, because the running API does not need them. Keep serving libraries and dev tools separate.
@@ -196,7 +196,7 @@ git commit -m "Add CI workflow: lint, test, build"
 git push
 ```
 
-Commit any other files CI needs: `src/`, `tests/`, `requirements-serving.txt`, `Dockerfile`, `.dockerignore`, and `models/model.joblib`.
+Commit any other files CI needs: `src/`, `tests/`, `data/churn.csv`, `requirements-serving.txt`, `Dockerfile`, and `.dockerignore`. The tests read `data/churn.csv`, so CI fails without it. The model file is ignored by `.gitignore`, so add it by force: `git add -f models/model.joblib`.
 
 ### Step 5 — Watch CI run (~30 minutes)
 

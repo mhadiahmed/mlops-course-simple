@@ -290,6 +290,12 @@ python -m pytest tests -v
 
 This runs the worked example (2 tests), validation (5 tests),
 and smoke tests (2 tests).
+First delete the starter placeholder test, it has done its job:
+
+```bash
+rm tests/test_placeholder.py
+```
+
 Expected: `9 passed`.
 The run takes a few seconds. That is fine.
 

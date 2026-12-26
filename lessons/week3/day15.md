@@ -156,6 +156,7 @@ pydantic
 pandas
 scikit-learn
 joblib
+httpx
 ```
 
 This file lists only the libraries the API needs.
@@ -165,20 +166,24 @@ A small list means a smaller, faster service later.
 Install it into your virtual environment:
 
 ```bash
-pip install -r requirements-serving.txt
+python -m pip install -r requirements-serving.txt
 ```
 
 Run after this step: `pip list` and check that `fastapi` and `uvicorn` are in the list.
 
 ### Step 2 — Find your model file (~15 minutes)
 
-Week 2 saved your trained pipeline to a file.
-In this course the default path is `models/model.joblib`, inside `project/`.
-Check that the file exists:
+The API needs your trained pipeline saved to a file:
+`models/model.joblib`, inside `project/`.
+Training alone does not save it, so save it now:
 
 ```bash
+mkdir -p models
+PYTHONPATH=src python -c "import joblib; from churn_platform.data import load_data, split_data; from churn_platform.train import train_model; X_train, _, _, y_train, _, _ = split_data(load_data()); joblib.dump(train_model(X_train, y_train), 'models/model.joblib')"
 ls models/
 ```
+
+You should see `model.joblib` in the list.
 
 If your model file has a different path, do not move it.
 You will set the path with an environment variable in Step 4.
