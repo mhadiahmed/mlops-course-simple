@@ -1,7 +1,5 @@
 # MLOps Course — Simple and Practical
 
-**By مهدي (Mahdi Ahmed Abdallah)** — senior software / DevOps engineer moving into MLOps and ML platform engineering.
-
 For مهدي. Senior software engineer. Some DevOps. Python experience.
 No pandas or NumPy experience yet. No ML work experience yet.
 
@@ -158,4 +156,4 @@ A FAIL line tells you exactly what is missing.
 ## Branches
 
 - `main` — the fresh course, ready for anyone to start
-- `progress` — مهدي's own completed work, exercises, and notes
+- `progress` — completed work, exercises, and notes from working through the course
