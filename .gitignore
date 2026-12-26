@@ -5,3 +5,4 @@ mlruns/
 models/
 .DS_Store
 .pytest_cache/
+.env

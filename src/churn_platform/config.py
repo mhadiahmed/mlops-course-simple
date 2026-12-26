@@ -31,5 +31,3 @@ NUMERIC_RANGES = { "tenure_months" : (0, 120),
                   }
 ALLOWED_CONTRACT_TYPES = {"month_to_month", "one_year", "two_year"}
 ALLOWED_LABEL_VALUES = {0,1}
-
-# TODO (Day 10): write in notes why THRESHOLD is a business choice.
