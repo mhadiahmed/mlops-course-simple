@@ -18,6 +18,7 @@ Both branches have the same structure:
 ```
 lessons/      Day 0 primer through Day 30
 project/      the churn platform you build step by step
+solutions/    reference answers, so you can check your work
 GLOSSARY.md
 CHECKPOINTS.md
 ```
@@ -44,8 +45,8 @@ zero churners.
 
 1. Read the Day 0 primer in `lessons/primer/`.
 2. Work inside `project/` for all commands.
-3. One lesson per day, exercise first. Reference solutions live on the
-   `progress` branch only, so attempt each exercise before looking.
+3. One lesson per day, exercise first, then check yourself against
+   `solutions/`.
 
 ```bash
 cd project
