@@ -1,4 +1,6 @@
-# MLOps Course v2 — Simple and Practical
+# MLOps Course — Simple and Practical
+
+**By مهدي (Mahdi Ahmed Abdallah)** — senior software / DevOps engineer moving into MLOps and ML platform engineering.
 
 For مهدي. Senior software engineer. Some DevOps. Python experience.
 No pandas or NumPy experience yet. No ML work experience yet.
@@ -152,3 +154,8 @@ A FAIL line tells you exactly what is missing.
 - `solutions/` — answers. Attempt first. No exceptions.
 - `GLOSSARY.md` — every new word, defined simply.
 - `CHECKPOINTS.md` — exactly what to send Abbass, and when.
+
+## Branches
+
+- `main` — the fresh course, ready for anyone to start
+- `progress` — مهدي's own completed work, exercises, and notes
