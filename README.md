@@ -1,6 +1,6 @@
 # MLOps Course — Simple and Practical
 
-For مهدي. Senior software engineer. Some DevOps. Python experience.
+For a senior software engineer. Some DevOps. Python experience.
 No pandas or NumPy experience yet. No ML work experience yet.
 
 Goal: MLOps / ML Platform Engineer job.
