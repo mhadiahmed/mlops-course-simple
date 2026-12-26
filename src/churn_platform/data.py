@@ -61,9 +61,9 @@ def validate_data(df):
     if bad_contract_type:
         raise ValueError(f"Unknown contract_type values: {bad_contract_type}")
 
-    bad_lables = sorted(set(df[LABEL]) - ALLOWED_LABEL_VALUES)
-    if bad_lables:
-        raise ValueError(f"Unknown churned values: {bad_lables}")
+    bad_labels = sorted(set(df[LABEL]) - ALLOWED_LABEL_VALUES)
+    if bad_labels:
+        raise ValueError(f"Unknown churned values: {bad_labels}")
 
     return True
 
@@ -78,11 +78,9 @@ def split_data(df):
     Return X_train, X_val, X_test, y_train, y_val, y_test.
     Order matters: first split 60/40, then split the 40 in half.
     """
-    # TODO (Day 10): write the split exactly as in Day 3.
     X = df[FEATURES]
     y = df[LABEL]
     
     X_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=RANDOM_STATE, stratify=y)
     X_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=RANDOM_STATE, stratify=y_rest)
-    # raise NotImplementedError("Complete split_data on Day 10")
     return X_train, X_val, X_test, y_train, y_val, y_test
