@@ -255,6 +255,106 @@ Read it carefully:
 - `THRESHOLD = 0.5` is the decision threshold from Week 2. If you chose a different threshold in Week 2, use your value.
 - `model = joblib.load(MODEL_PATH)` runs one time, when the file is first loaded. This is "load once at startup".
 
+
+### Step 4b — Load the champion from the MLflow registry (~60 minutes)
+
+Until now the API loads a joblib file. That works, but it wastes Days 12–13:
+you registered model versions, wrote promotion criteria, promoted one version
+to the `champion` alias, and drilled rollback. If serving reads a loose file,
+none of that controls what actually runs in production. Anyone can overwrite
+the file and nobody knows which version is live.
+
+The production rule is: **the registry is the source of truth, the file is
+only a fallback.**
+
+New words:
+
+- **Model URI**: an address MLflow understands, like a URL for a model.
+  `models:/churn-model@champion` means: in the registry, the model named
+  `churn-model`, at the version the `champion` alias points to.
+- **Alias**: a named pointer to one version (Day 13). Promotion and rollback
+  only move this pointer. Serving code never changes.
+- **Fallback**: a second choice used only when the first choice fails. Here:
+  if the registry cannot be reached, load `models/model.joblib` so the API
+  still starts, and say so honestly in `/health`.
+
+Worked example first, in a tiny script. This is the whole idea in 6 lines:
+
+```python
+# exercises/day15_load_champion.py
+import os
+
+os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
+
+import mlflow.sklearn
+
+model = mlflow.sklearn.load_model("models:/churn-model@champion")
+print(type(model).__name__)
+```
+
+Line by line:
+
+- `os.environ.setdefault(...)` sets the same variable you exported by hand on
+  Days 12–13, so the local file store is allowed. `setdefault` means: set it
+  only if it is not already set.
+- `import mlflow.sklearn` loads the sklearn flavor of MLflow, the part that
+  knows how to load sklearn pipelines. (This is also the import that silences
+  the Pyright warning you saw on Day 13.)
+- `mlflow.sklearn.load_model("models:/churn-model@champion")` asks the
+  registry: give me the version `champion` points to. It returns the same
+  Pipeline object joblib would return.
+- Run it from `project/`, because the local registry lives in `./mlruns`
+  there: `PYTHONPATH=src python exercises/day15_load_champion.py`
+- Expected output: `Pipeline`
+
+If it fails with "model not found", your registry is empty in this folder:
+rerun the Day 13 register script from `project/` first, then try again.
+
+Now wire it into the API. Replace the single `model = joblib.load(...)` line
+from Step 4 with a small loader function. Write it yourself from this shape:
+
+1. Read `MODEL_URI` from the environment, default
+   `models:/churn-model@champion`. Read `MODEL_PATH` as before.
+2. Try to load from the registry with `mlflow.sklearn.load_model(MODEL_URI)`.
+   Remember the file-store variable must be set before MLflow loads.
+3. If that raises an exception, print a clear warning, then load the joblib
+   file instead. Never fail silently: a fallback you cannot see is a lie
+   about which model is serving.
+4. Record where the model came from in a variable, for example
+   `MODEL_SOURCE = "registry"` or `"file-fallback"`, and return it from
+   `/health` next to `model_version`.
+5. For `model_version`, ask the registry which version `champion` points to
+   with `MlflowClient().get_model_version_by_alias("churn-model", "champion")`
+   and use its `.version`. On fallback, report `"file"`.
+
+Expected `/health` output shape now:
+
+```json
+{"status":"ok","model_version":"1","model_source":"registry"}
+```
+
+Your version number will be your champion's version.
+
+Then prove promotion and rollback are real, end to end:
+
+1. Start the API. Check `/health`: note the version.
+2. Stop the API. Run your Day 13 rollback drill script so `champion` moves
+   to the other version and back, or move the alias by hand in a small script.
+3. Start the API again. `/health` must show the version the alias points to
+   now, with no code change and no file change.
+
+That restart check is the whole point: **changing what serves is now a
+registry operation, not a code or file operation.**
+
+Add `mlflow==3.19.0` to `requirements-serving.txt`, because the API now
+needs MLflow at startup. Pin it, same as Day 12: an unpinned MLflow already
+broke your file store once.
+
+Interview sentence: "Serving loads the champion alias from the MLflow
+registry at startup, reports the exact version in `/health`, and falls back
+to a packaged joblib artifact only if the registry is unreachable — so
+promotion and rollback are registry operations, not redeploys."
+
 ### Step 5 — Add /predict (~60 minutes)
 
 Add this below `/health`:
@@ -390,7 +490,9 @@ Full solution: [../../solutions/answers.md](../../solutions/answers.md) — look
 
 - [ ] `requirements-serving.txt` exists and is installed
 - [ ] `src/churn_platform/api.py` has `Customer`, `/health`, and `/predict`
-- [ ] The model loads one time at startup, from `MODEL_PATH`
+- [ ] The model loads one time at startup, from the MLflow registry `champion` alias, with joblib file fallback
+- [ ] `/health` reports the real champion version and model source
+- [ ] Moving the alias and restarting changes the served version with no code change
 - [ ] `curl` to `/health` returns `"status": "ok"`
 - [ ] `curl` to `/predict` returns a probability and a prediction
 - [ ] Bad input returns status 422
